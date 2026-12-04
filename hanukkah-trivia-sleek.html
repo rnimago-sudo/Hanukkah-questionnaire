@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hanukkah Trivia — Question Submission</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 20px 40px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 40%, #ffffff 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 64px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Falling Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Minimal Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #f59e0b);
+    }
+
+    .host-trigger {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .host-trigger:hover {
+      border-color: #cbd5e1;
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* Sleek White Card */
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .optional-tag {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .privacy-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: center;
+      display: none;
+    }
+
+    .toast.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .toast.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    /* Host Panel */
+    #hostSection {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      margin-top: 32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .host-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 18px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .host-title-group h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .host-title-group span {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .host-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .qa-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qa-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+
+    .qa-item:hover {
+      border-color: #cbd5e1;
+    }
+
+    .qa-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .qa-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #f8fafc;
+      color: var(--text-primary);
+    }
+
+    .qa-q {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .qa-a {
+      background: #f8fafc;
+      border-left: 3px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .qa-a strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Passcode Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .modal-card input {
+      text-align: center;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .modal-error {
+      color: var(--danger);
+      font-size: 0.82rem;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btns button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #f1f5f9;
+      border: none;
+      color: var(--text-secondary);
+    }
+
+    .btn-unlock {
+      background: var(--accent);
+      border: none;
+      color: #ffffff;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 24px 20px;
+      }
+      .hero h1 {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Subtle Winter Snow Canvas -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Minimal Header -->
+  <header class="top-bar">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>Hanukkah Trivia Night</span>
+    </div>
+    <button type="button" class="host-trigger" id="openModalBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span>Host View</span>
+    </button>
+  </header>
+
+  <!-- Main Submission Card -->
+  <main class="main-wrap">
+    <div class="hero">
+      <h1>Send a Trivia Question</h1>
+      <p>Submit any question you'd like along with its real answer. I'll add three fake answers later so everyone has to guess which one is true.</p>
+    </div>
+
+    <div class="card">
+      <form id="qaForm">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="senderName">Your Name</label>
+            <span class="optional-tag">Optional</span>
+          </div>
+          <input type="text" id="senderName" placeholder="e.g., Alex" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="questionInput">Your Question</label>
+          </div>
+          <textarea id="questionInput" placeholder="Write any trivia question, fun fact, or prompt you want in the game..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="answerInput">The Real Answer</label>
+          </div>
+          <textarea id="answerInput" style="min-height: 76px;" placeholder="Write the true answer..." required></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit Question & Answer</button>
+      </form>
+
+      <div id="statusToast" class="toast"></div>
+
+      <div class="privacy-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span>Submissions are private — other players cannot see what you send.</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Host-Only Results View -->
+  <section id="hostSection">
+    <div class="host-header">
+      <div class="host-title-group">
+        <h2>Submitted Questions & Answers</h2>
+        <span id="submissionCount">0 submissions</span>
+      </div>
+      <div class="host-actions">
+        <button type="button" class="btn-secondary" id="copyAllBtn">Copy All</button>
+        <button type="button" class="btn-secondary" id="lockBtn">Lock</button>
+      </div>
+    </div>
+    <div id="qaList" class="qa-grid"></div>
+  </section>
+
+  <!-- Passcode Modal -->
+  <div class="modal-backdrop" id="passcodeModal">
+    <div class="modal-card">
+      <h3>Host Access</h3>
+      <p>Enter passcode to view all submitted questions and answers.</p>
+      <input type="password" id="passcodeInput" placeholder="••••" maxlength="10" inputmode="numeric" />
+      <div class="modal-error" id="modalError"></div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" id="cancelModalBtn">Cancel</button>
+        <button type="button" class="btn-unlock" id="unlockBtn">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & App Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, push, onValue, off } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDSOZlj7q5cVCeTqi_QU0szp0frpgpijPA",
+      authDomain: "hanukkah-37c5d.firebaseapp.com",
+      databaseURL: "https://hanukkah-37c5d-default-rtdb.firebaseio.com",
+      projectId: "hanukkah-37c5d",
+      storageBucket: "hanukkah-37c5d.firebasestorage.app",
+      messagingSenderId: "15452219584",
+      appId: "1:15452219584:web:c898280f269cd978dee525",
+      measurementId: "G-004HEB2NG5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const qaRef = ref(db, "submissions");
+
+    const qaForm = document.getElementById("qaForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusToast = document.getElementById("statusToast");
+
+    const openModalBtn = document.getElementById("openModalBtn");
+    const passcodeModal = document.getElementById("passcodeModal");
+    const passcodeInput = document.getElementById("passcodeInput");
+    const modalError = document.getElementById("modalError");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const unlockBtn = document.getElementById("unlockBtn");
+
+    const hostSection = document.getElementById("hostSection");
+    const qaList = document.getElementById("qaList");
+    const submissionCount = document.getElementById("submissionCount");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const lockBtn = document.getElementById("lockBtn");
+
+    let currentEntries = [];
+    let isUnlocked = false;
+
+    // Submit Question & Answer
+    qaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sender = document.getElementById("senderName").value.trim();
+      const question = document.getElementById("questionInput").value.trim();
+      const answer = document.getElementById("answerInput").value.trim();
+
+      if (!question || !answer) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+
+      try {
+        await push(qaRef, {
+          sender: sender || "Anonymous",
+          question,
+          answer,
+          timestamp: Date.now()
+        });
+
+        qaForm.reset();
+        showToast("Sent! Your question and real answer are saved.", "success");
+      } catch (err) {
+        showToast("Could not send: " + err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Question & Answer";
+      }
+    });
+
+    function showToast(msg, type) {
+      statusToast.textContent = msg;
+      statusToast.className = "toast " + type;
+      setTimeout(() => {
+        statusToast.className = "toast";
+      }, 4000);
+    }
+
+    // Modal Controls
+    openModalBtn.addEventListener("click", () => {
+      if (isUnlocked) {
+        hostSection.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      modalError.textContent = "";
+      passcodeInput.value = "";
+      passcodeModal.classList.add("open");
+      setTimeout(() => passcodeInput.focus(), 50);
+    });
+
+    cancelModalBtn.addEventListener("click", () => {
+      passcodeModal.classList.remove("open");
+    });
+
+    passcodeModal.addEventListener("click", (e) => {
+      if (e.target === passcodeModal) passcodeModal.classList.remove("open");
+    });
+
+    passcodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+
+    unlockBtn.addEventListener("click", tryUnlock);
+
+    function tryUnlock() {
+      if (passcodeInput.value.trim() === "1027") {
+        isUnlocked = true;
+        passcodeModal.classList.remove("open");
+        hostSection.style.display = "block";
+        openModalBtn.innerHTML = `<span>Host Unlocked</span>`;
+        listenToSubmissions();
+        hostSection.scrollIntoView({ behavior: "smooth" });
+      } else {
+        modalError.textContent = "Incorrect passcode.";
+        passcodeInput.select();
+      }
+    }
+
+    lockBtn.addEventListener("click", () => {
+      isUnlocked = false;
+      off(qaRef);
+      qaList.innerHTML = "";
+      currentEntries = [];
+      hostSection.style.display = "none";
+      openModalBtn.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Host View</span>
+      `;
+    });
+
+    function listenToSubmissions() {
+      onValue(qaRef, (snapshot) => {
+        qaList.innerHTML = "";
+        const data = snapshot.val();
+
+        if (!data) {
+          currentEntries = [];
+          submissionCount.textContent = "0 submissions";
+          qaList.innerHTML = `<div class="empty-state">No questions submitted yet.</div>`;
+          return;
+        }
+
+        currentEntries = Object.values(data);
+        submissionCount.textContent = `${currentEntries.length} submission${currentEntries.length === 1 ? "" : "s"}`;
+
+        currentEntries.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "qa-item";
+
+          const meta = document.createElement("div");
+          meta.className = "qa-meta";
+
+          const badge = document.createElement("span");
+          badge.className = "qa-badge";
+          badge.textContent = `#${idx + 1} · ${item.sender || "Anonymous"}`;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.textContent = "Copy Q&A";
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(`Q: ${item.question}\nReal Answer: ${item.answer}`);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy Q&A"), 1500);
+          });
+
+          meta.appendChild(badge);
+          meta.appendChild(copyBtn);
+
+          const qEl = document.createElement("div");
+          qEl.className = "qa-q";
+          qEl.textContent = item.question;
+
+          const aEl = document.createElement("div");
+          aEl.className = "qa-a";
+          const strong = document.createElement("strong");
+          strong.textContent = "Real Answer: ";
+          aEl.appendChild(strong);
+          aEl.appendChild(document.createTextNode(item.answer));
+
+          card.appendChild(meta);
+          card.appendChild(qEl);
+          card.appendChild(aEl);
+          qaList.appendChild(card);
+        });
+      });
+    }
+
+    copyAllBtn.addEventListener("click", () => {
+      if (!currentEntries.length) return;
+      const formatted = currentEntries
+        .map((item, i) => `${i + 1}. (${item.sender || "Anonymous"})
+Q: ${item.question}
+Real Answer: ${item.answer}`)
+        .join("
+
+");
+      navigator.clipboard.writeText(formatted);
+      copyAllBtn.textContent = "Copied All!";
+      setTimeout(() => (copyAllBtn.textContent = "Copy All"), 1800);
+    });
+
+    // Subtle Crisp Snow Animation on Light Background
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.6 + 1.2,
+      speedY: Math.random() * 0.65 + 0.25,
+      speedX: (Math.random() - 0.5) * 0.35,
+      opacity: Math.random() * 0.45 + 0.25
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        // Soft icy blue-silver tint so snow shows gently against white
+        ctx.fillStyle = `rgba(148, 185, 235, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX;
+
+        if (f.y > height + 5) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 5) f.x = -5;
+        if (f.x < -5) f.x = width + 5;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
